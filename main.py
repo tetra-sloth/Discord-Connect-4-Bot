@@ -25,6 +25,13 @@ class Bot(discord.Client):
         print(f"Logged on as {self.user}")
     
     async def challenge(self, interaction: discord.Interaction, opponent: discord.Member):
+        self.game_matrix = [[0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0],
+                            [0, 0, 0, 0, 0, 0]]
         self.matrix = discord.Embed(
                     title = "Connect 4",
                     description = generate_output_matrix(self.game_matrix),
