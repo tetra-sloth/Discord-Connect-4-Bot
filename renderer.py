@@ -1,0 +1,26 @@
+import discord
+import global_variables
+import button
+async def render(interaction: discord.Interaction, edit: bool):
+    output_matrix = ""
+    for i in range(len(global_variables.matrix)):
+        for j in range(len(global_variables.matrix[i])):
+            output_matrix +=  f"{global_variables.cells[global_variables.matrix[i][j]]} "
+        output_matrix += '\n'
+
+    view = discord.ui.View()
+
+    for column in range(8):
+        view.add_item(button.Button(column))
+
+    embed = discord.Embed(
+        title = "Connect 4",
+        description = f"{global_variables.players[global_variables.current_player].mention}'s Turn {global_variables.cells[global_variables.current_player+1]}\n" + output_matrix,
+        color = discord.Color.blurple()
+    )
+    if edit:
+        await interaction.response.edit_message(embed=embed,
+                                                    view=view)
+    else:
+        await interaction.response.send_message(embed=embed,
+                                                view=view)

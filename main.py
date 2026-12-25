@@ -2,13 +2,7 @@ import discord
 import discord_token
 from button import Button
 import global_variables
-from game import play
-
-cells = {
-    0 : '⚫',
-    1 : '🔴',
-    2 : '🟡'
-}
+from game import Game
 
 
 class Bot(discord.Client):
@@ -31,8 +25,8 @@ class Bot(discord.Client):
         if (opponent != interaction.user):
             # await player.response.send_message(f"{player.user.mention} Challenges {opponent.mention}",
             #                                    embed=render(self.game_matrix))
-            await play(self.game_matrix, interaction, current_player)
-            current_player = not current_player
+            await Game.start(interaction)
+            global_variables.current_player = not global_variables.current_player
         else:
             await interaction.response.send_message("You cannot challenge yourself... or can you?",
                                                     ephemeral=True)

@@ -1,4 +1,5 @@
 import discord
+import game
 class Button(discord.ui.Button):
     emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '🚩']
     def __init__(self, column: int):
@@ -8,3 +9,6 @@ class Button(discord.ui.Button):
             emoji = self.emojis[column]
         )
         self.column = column
+
+    async def callback(self, interaction: discord.Interaction):
+        await game.Game.play(self.column, interaction)
