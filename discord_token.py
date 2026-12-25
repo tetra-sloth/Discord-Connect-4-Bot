@@ -1,0 +1,2 @@
+value = "YOUR TOKEN HERE"
+# GUILD_ID = 
