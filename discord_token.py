@@ -1,2 +1,0 @@
-value = "DISCORD TOKEN HERE"
-# GUILD_ID = 
