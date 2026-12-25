@@ -1,6 +1,8 @@
 import discord
 import discord_token
 from button import Button
+import global_variables
+from game import play
 
 cells = {
     0 : '⚫',
@@ -22,37 +24,19 @@ class Bot(discord.Client):
         await self.tree.sync()
         print(f"Logged on as {self.user}")
     
-    async def challenge(self, player: discord.Interaction, opponent: discord.Member):
-        self.game_matrix = [[0] * 7 for _ in range(6)]
-        if (opponent != player.user):
+    async def challenge(self, interaction: discord.Interaction, opponent: discord.Member):
+        global_variables.players = {True: interaction.user, 
+                                    False: opponent}
+        global_variables.current_player = True
+        if (opponent != interaction.user):
             # await player.response.send_message(f"{player.user.mention} Challenges {opponent.mention}",
             #                                    embed=render(self.game_matrix))
-            await render(self.game_matrix, player)
-            self.players = [player.user, opponent]
+            await play(self.game_matrix, interaction, current_player)
+            current_player = not current_player
         else:
-            await player.response.send_message("You cannot challenge yourself... or can you?",
+            await interaction.response.send_message("You cannot challenge yourself... or can you?",
                                                     ephemeral=True)
 bot = Bot()
-
-async def render(matrix, player: discord.Interaction):
-    output_matrix = ""
-    for i in range(len(matrix)):
-        for j in range(len(matrix[i])):
-            output_matrix +=  f"{cells[matrix[i][j]]} "
-        output_matrix += '\n'
-
-    view = discord.ui.View()
-
-    for column in range(8):
-        view.add_item(Button(column))
-
-    embed = discord.Embed(
-        title = "Connect 4",
-        description = output_matrix,
-        color = discord.Color.blurple()
-    )
-    await player.response.send_message(embed=embed,
-                                 view=view)
 
 bot.run(discord_token.value)
 

@@ -8,6 +8,3 @@ class Button(discord.ui.Button):
             emoji = self.emojis[column]
         )
         self.column = column
-        
-
-    

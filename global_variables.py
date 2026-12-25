@@ -1,0 +1,3 @@
+players = []
+current_player = True
+matrix = [[0] * 7 for _ in range(6)]
