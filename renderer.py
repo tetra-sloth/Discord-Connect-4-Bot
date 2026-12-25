@@ -20,7 +20,8 @@ async def render(interaction: discord.Interaction, edit: bool):
     )
     if edit:
         await interaction.response.edit_message(embed=embed,
-                                                    view=view)
+                                                view=view)
     else:
-        await interaction.response.send_message(embed=embed,
+        await interaction.response.send_message(f"⚔️{global_variables.players[True].mention} vs {global_variables.players[False].mention}⚔️",
+                                                embed=embed,
                                                 view=view)
