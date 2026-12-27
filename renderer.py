@@ -19,9 +19,9 @@ async def render(interaction: discord.Interaction, edit: bool):
         color = discord.Color.blurple()
     )
     if edit:
-        await interaction.response.edit_message(embed=embed,
+        await global_variables.game_message.edit(embed=embed,
                                                 view=view)
     else:
-        await interaction.response.send_message(f"⚔️{global_variables.players[True].mention} vs {global_variables.players[False].mention}⚔️",
+        await interaction.response.edit_message(content=f"⚔️{global_variables.players[True].mention} vs {global_variables.players[False].mention}⚔️",
                                                 embed=embed,
                                                 view=view)

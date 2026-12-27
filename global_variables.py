@@ -7,3 +7,5 @@ cells = {
     1 : '🔴',
     2 : '🟡'
 }
+
+game_message = 0
