@@ -23,8 +23,7 @@ class Bot(discord.Client):
                                     False: opponent}
         global_variables.current_player = True
         if (opponent != interaction.user):
-            # await player.response.send_message(f"{player.user.mention} Challenges {opponent.mention}",
-            #                                    embed=render(self.game_matrix))
+            global_variables.match_started = False
             await Game.start(interaction)
             global_variables.current_player = not global_variables.current_player
         else:

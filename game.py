@@ -4,34 +4,38 @@ import renderer
 class Game:
 
     async def play(column: int, interaction: discord.Interaction):
+            global_variables.match_started = True
             await find_empty_cell(column)
             global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
 
     async def start(interaction: discord.Interaction):
-        await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
-        
-        message = await interaction.original_response()
-        
-        await message.add_reaction("✅")
-        await message.add_reaction("❌")
+        if not global_variables.match_started:
+            await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
+            
+            message = await interaction.original_response()
+            
+            await message.add_reaction("✅")
+            await message.add_reaction("❌")
 
-        global_variables.game_message = message
+            global_variables.game_message = message
 
-        reaction, user = await interaction.client.wait_for(
-            "reaction_add",
-            check = lambda r,u:(
-                r.message.id == message.id
-                and u == global_variables.players[False]
+            reaction, user = await interaction.client.wait_for(
+                "reaction_add",
+                check = lambda r,u:(
+                    r.message.id == message.id
+                    and u == global_variables.players[False]
+                )
             )
-        )
-        if user == global_variables.players[False]:
-            if reaction.emoji == '✅':
-                await renderer.render(interaction, edit=True)
-            elif reaction.emoji == '❌':
-                await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
-                return          
-
+            if user == global_variables.players[False]:
+                await global_variables.message.clear_reaction()
+                if reaction.emoji == '✅':
+                    await renderer.render(interaction, edit=True)
+                elif reaction.emoji == '❌':
+                    await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
+                    return      
+        else:
+            return
 
     
 

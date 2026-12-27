@@ -9,3 +9,4 @@ cells = {
 }
 
 game_message = 0
+match_started = False

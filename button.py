@@ -1,5 +1,6 @@
 import discord
 import game
+import global_variables
 class Button(discord.ui.Button):
     emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '🚩']
     def __init__(self, column: int):
@@ -11,4 +12,7 @@ class Button(discord.ui.Button):
         self.column = column
 
     async def callback(self, interaction: discord.Interaction):
-        await game.Game.play(self.column, interaction)
+        if interaction.user in global_variables.players:
+            await game.Game.play(self.column, interaction)
+        else:
+            interaction.response.send_message(content="Not your turn.", ephemeral = True)
