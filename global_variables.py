@@ -1,5 +1,5 @@
 players = {}
-current_player = True
+current_player: bool
 matrix = [[0] * 7 for _ in range(6)]
 
 cells = {

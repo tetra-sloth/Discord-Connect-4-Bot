@@ -25,7 +25,7 @@ class Bot(discord.Client):
         if (opponent != interaction.user):
             global_variables.match_started = False
             await Game.start(interaction)
-            global_variables.current_player = not global_variables.current_player
+            #global_variables.current_player = not global_variables.current_player
         else:
             await interaction.response.send_message("You cannot challenge yourself... or can you?",
                                                     ephemeral=True)
