@@ -7,7 +7,7 @@ async def render(interaction: discord.Interaction, edit: bool):
         for j in range(len(global_variables.matrix[i])):
             output_matrix +=  f"{global_variables.cells[global_variables.matrix[i][j]]} "
         output_matrix += '\n'
-
+    output_matrix += "1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣"
     view = discord.ui.View()
 
     for column in range(8):

@@ -11,7 +11,7 @@ class Game:
 
             if (await win_check(int(global_variables.current_player+1))):
                 await renderer.render(interaction, edit=False)
-                await interaction.edit_original_response(content=f"{global_variables.players[global_variables.current_player]} victor!", embed=None, view=None)
+                await interaction.edit_original_response(content=f"{global_variables.players[global_variables.current_player].mention} victor!", embed=None, view=None)
                 global_variables.match_started = False
                 return
 
@@ -20,42 +20,41 @@ class Game:
             await renderer.render(interaction, edit=False)
 
     async def start(interaction: discord.Interaction):
-        if not global_variables.match_started:
-            await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
+        await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
 
-            global_variables.matrix = [[0] * 7 for _ in range(6)]
-            
-            message = await interaction.original_response()
-            
-            await message.add_reaction("✅")
-            await message.add_reaction("❌")
+        global_variables.matrix = [[0] * 7 for _ in range(6)]
+        
+        message = await interaction.original_response()
+        
+        await message.add_reaction("✅")
+        await message.add_reaction("❌")
 
-            global_variables.game_message = message
+        global_variables.game_message = message
 
-            reaction, user = await interaction.client.wait_for(
-                "reaction_add",
-                check = lambda r,u:(
-                    r.message.id == message.id
-                    and u == global_variables.players[False]
-                )
+        reaction, user = await interaction.client.wait_for(
+            "reaction_add",
+            check = lambda r,u:(
+                r.message.id == message.id
+                and u == global_variables.players[False]
             )
-            if user == global_variables.players[False]:
-                await global_variables.game_message.clear_reactions()
-                if reaction.emoji == '✅':
-                    global_variables.match_started = True
-                    await renderer.render(interaction, edit=True)
-                elif reaction.emoji == '❌':
-                    await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
-                    return      
-        else:
-            await interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
-
-    
+        )
+        if user == global_variables.players[False]:
+            await global_variables.game_message.clear_reactions()
+            if reaction.emoji == '✅':
+                global_variables.match_started = True
+                await renderer.render(interaction, edit=True)
+            elif reaction.emoji == '❌':
+                await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
+                return
 
 async def find_empty_cell(column: int, interaction: discord.Interaction):
     if column == 7:
-        pass
+        await interaction.edit_original_response(content=f"{global_variables.players[not global_variables.current_player].mention} has resigned, {global_variables.players[global_variables.current_player].mention} victor!",
+                                                 embed=None,
+                                                 view=None)
 
+        global_variables.match_started = False
+        return
     else:
         if global_variables.matrix[0][column] == 0:
             for i in range(5, -1, -1):
