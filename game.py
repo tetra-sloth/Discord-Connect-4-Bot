@@ -3,7 +3,7 @@ import global_variables
 import renderer
 class Game:
 
-    async def play(column: int, interaction: discord.Interaction):
+    async def play(self, column: int, interaction: discord.Interaction):
             global_variables.match_started = True
             # await find_empty_cell(column, interaction)
             if not await find_empty_cell(column, interaction):
@@ -11,16 +11,20 @@ class Game:
             
 
             if (await win_check(int(global_variables.current_player+1))):
-                interaction.response.send_message(content=f"{global_variables.players[global_variables.current_player]} victor!", embed=None, view=None)
+                await renderer.render(interaction, edit=False)
+                await interaction.edit_original_response(content=f"{global_variables.players[global_variables.current_player]} victor!", embed=None, view=None)
+                global_variables.match_started = False
                 return
 
 
             global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
 
-    async def start(interaction: discord.Interaction):
+    async def start(self, interaction: discord.Interaction):
         if not global_variables.match_started:
             await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
+
+            global_variables.matrix = [[0] * 7 for _ in range(6)]
             
             message = await interaction.original_response()
             
@@ -44,7 +48,7 @@ class Game:
                     await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
                     return      
         else:
-            interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
+            await interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
 
     
 
