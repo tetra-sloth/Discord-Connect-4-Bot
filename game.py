@@ -3,8 +3,7 @@ import global_variables
 import renderer
 class Game:
 
-    async def play(self, column: int, interaction: discord.Interaction):
-            global_variables.match_started = True
+    async def play(column: int, interaction: discord.Interaction):
             # await find_empty_cell(column, interaction)
             if not await find_empty_cell(column, interaction):
                 return
@@ -20,7 +19,7 @@ class Game:
             global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
 
-    async def start(self, interaction: discord.Interaction):
+    async def start(interaction: discord.Interaction):
         if not global_variables.match_started:
             await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
 
@@ -43,6 +42,7 @@ class Game:
             if user == global_variables.players[False]:
                 await global_variables.game_message.clear_reactions()
                 if reaction.emoji == '✅':
+                    global_variables.match_started = True
                     await renderer.render(interaction, edit=True)
                 elif reaction.emoji == '❌':
                     await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")

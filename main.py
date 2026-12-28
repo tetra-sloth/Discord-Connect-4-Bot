@@ -19,16 +19,19 @@ class Bot(discord.Client):
         print(f"Logged on as {self.user}")
     
     async def challenge(self, interaction: discord.Interaction, opponent: discord.Member):
-        global_variables.players = {True: interaction.user, 
-                                    False: opponent}
-        global_variables.current_player = True
-        if (opponent != interaction.user):
-            global_variables.match_started = False
-            await Game.start(interaction)
-            #global_variables.current_player = not global_variables.current_player
+        if not global_variables.match_started:
+            global_variables.players = {True: interaction.user, 
+                                        False: opponent}
+            global_variables.current_player = True
+            if (opponent != interaction.user):
+                global_variables.match_started = False
+                await Game.start(interaction)
+                #global_variables.current_player = not global_variables.current_player
+            else:
+                await interaction.response.send_message("You cannot challenge yourself... or can you?",
+                                                        ephemeral=True)
         else:
-            await interaction.response.send_message("You cannot challenge yourself... or can you?",
-                                                    ephemeral=True)
+            await interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
 bot = Bot()
 
 bot.run(discord_token.value)
