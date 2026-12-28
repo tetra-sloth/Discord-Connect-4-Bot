@@ -5,7 +5,7 @@ class Game:
 
     async def play(column: int, interaction: discord.Interaction):
             global_variables.match_started = True
-            await find_empty_cell(column)
+            await find_empty_cell(column, interaction)
             global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
 
@@ -28,18 +28,18 @@ class Game:
                 )
             )
             if user == global_variables.players[False]:
-                await global_variables.message.clear_reaction()
+                await global_variables.game_message.clear_reactions()
                 if reaction.emoji == '✅':
                     await renderer.render(interaction, edit=True)
                 elif reaction.emoji == '❌':
                     await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
                     return      
         else:
-            return
+            interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
 
     
 
-async def find_empty_cell(column: int):
+async def find_empty_cell(column: int, interaction: discord.Interaction):
     if column == 7:
         pass
 
@@ -48,7 +48,33 @@ async def find_empty_cell(column: int):
             for i in range(5, -1, -1):
                 if global_variables.matrix[i][column] == 0:
                     global_variables.matrix[i][column] = int(global_variables.current_player)+1
+                    global_variables.last_cell = [i, column]
                     break
         else:
-            print("Full")
+            interaction.response.send_message(content="The column is full...", ephemeral=True)
+            global_variables.current_player = not global_variables.current_player
 
+async def win_check(player: int):
+    row, column = global_variables.last_cell[0], global_variables.last_cell[1]
+    directions = [(0,0),
+                  (0,1),
+                  (1,0),
+                  (1, 1)]
+
+    board = global_variables.matrix
+
+    for dr, dc in directions:
+        counter = 1
+        for sign in [1, -1]:
+            r = row + dr * sign
+            c = column + dc * sign
+
+            while (0 <= r < 6 and 0 <= c < 7 and board[r][c] == player):
+                counter += 1
+
+                r += dr * sign
+                c += dc * sign
+
+        if counter >= 4:
+            return True
+    return False

@@ -15,4 +15,4 @@ class Button(discord.ui.Button):
         if interaction.user == global_variables.players[global_variables.current_player]:
             await game.Game.play(self.column, interaction)
         else:
-            interaction.response.send_message(content="Not your turn.", ephemeral = True)
+            interaction.followup.send(content="Not your turn.", ephemeral = True)

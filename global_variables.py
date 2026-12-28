@@ -10,3 +10,4 @@ cells = {
 
 game_message = 0
 match_started = False
+last_cell = [0, 0]
