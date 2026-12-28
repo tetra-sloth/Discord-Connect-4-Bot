@@ -5,7 +5,17 @@ class Game:
 
     async def play(column: int, interaction: discord.Interaction):
             global_variables.match_started = True
-            await find_empty_cell(column, interaction)
+            # await find_empty_cell(column, interaction)
+            if not await find_empty_cell(column, interaction):
+                return
+            
+
+            if (await win_check(int(global_variables.current_player+1))):
+                interaction.response.send_message(content=f"{global_variables.players[global_variables.current_player]} victor!", embed=None, view=None)
+                return
+
+
+            global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
 
     async def start(interaction: discord.Interaction):
@@ -48,15 +58,15 @@ async def find_empty_cell(column: int, interaction: discord.Interaction):
                 if global_variables.matrix[i][column] == 0:
                     global_variables.matrix[i][column] = int(global_variables.current_player)+1
                     global_variables.last_cell = [i, column]
-                    global_variables.current_player = not global_variables.current_player
-                    break
+                    # global_variables.current_player = not global_variables.current_player
+                    return True
         else:
             await interaction.response.send_message(content="The column is full...", ephemeral=True)
+            return False
 
 async def win_check(player: int):
     row, column = global_variables.last_cell[0], global_variables.last_cell[1]
-    directions = [(0,0),
-                  (0,1),
+    directions = [(0,1),
                   (1,0),
                   (1, 1)]
 
