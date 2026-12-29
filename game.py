@@ -5,10 +5,8 @@ import asyncio
 class Game:
 
     async def play(column: int, interaction: discord.Interaction):
-            global_variables.bot.dispatch("valid_move")
             if not await find_empty_cell(column, interaction):
                 return
-            
 
             if (await win_check(int(global_variables.current_player+1))):
                 await renderer.render(interaction, edit=False)
@@ -16,9 +14,9 @@ class Game:
                 global_variables.match_started = False
                 return
 
-
             global_variables.current_player = not global_variables.current_player
             await renderer.render(interaction, edit=False)
+            global_variables.bot.dispatch("valid_move")
 
     async def start(interaction: discord.Interaction):
         await interaction.response.send_message(f"{interaction.user.mention} Challenges {global_variables.players[False].mention}\nAccept or Decline?")
@@ -48,6 +46,7 @@ class Game:
             await global_variables.game_message.clear_reactions()
             if reaction.emoji == '✅':
                 global_variables.match_started = True
+                asyncio.create_task(move_timer())
                 await renderer.render(interaction, edit=True)
             elif reaction.emoji == '❌':
                 await interaction.edit_original_response(content=f"{global_variables.players[False].mention} has declined the challenge.")
@@ -78,7 +77,8 @@ async def win_check(player: int):
     row, column = global_variables.last_cell[0], global_variables.last_cell[1]
     directions = [(0,1),
                   (1,0),
-                  (1, 1)]
+                  (1, 1),
+                  (1, -1)]
 
     board = global_variables.matrix
 
@@ -98,12 +98,13 @@ async def win_check(player: int):
             return True
     return False
 async def move_timer():
-    try:
-        async with asyncio.timeout(15):
-            global_variables.bot.wait_for("valid_move")
-    except TimeoutError:
-        await global_variables.game_message.edit(content=f"⏲️ {global_variables.players[global_variables.current_player]} lost on timeout. {global_variables.players[not global_variables.current_player]} victor!",
-                                                 embed=None,
-                                                 view=None)
-        global_variables.match_started = False
-        return
+    while global_variables.match_started:
+        try:
+            async with asyncio.timeout(20):
+                await global_variables.bot.wait_for("valid_move")
+        except TimeoutError:
+            await global_variables.game_message.edit(content=f"⏰ {global_variables.players[global_variables.current_player]} lost on timeout. {global_variables.players[not global_variables.current_player]} victor!",
+                                                    embed=None,
+                                                    view=None)
+            global_variables.match_started = False
+            return
