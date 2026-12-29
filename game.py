@@ -1,10 +1,11 @@
 import discord
 import global_variables
 import renderer
+import asyncio
 class Game:
 
     async def play(column: int, interaction: discord.Interaction):
-            # await find_empty_cell(column, interaction)
+            global_variables.bot.dispatch("valid_move")
             if not await find_empty_cell(column, interaction):
                 return
             
@@ -30,15 +31,19 @@ class Game:
         await message.add_reaction("❌")
 
         global_variables.game_message = message
-
-        reaction, user = await interaction.client.wait_for(
-            "reaction_add",
-            check = lambda r,u:(
-                r.message.id == message.id
-                and u == global_variables.players[False]
-            ),
-            timeout=120
-        )
+        try:
+            reaction, user = await interaction.client.wait_for(
+                "reaction_add",
+                check = lambda r,u:(
+                    r.message.id == message.id
+                    and u == global_variables.players[False]
+                ),
+                timeout=120
+            )
+        except TimeoutError:
+            await global_variables.game_message.clear_reactions()
+            await global_variables.game_message.edit(content="No response, timed out.")
+            return
         if user == global_variables.players[False] and not global_variables.match_started:
             await global_variables.game_message.clear_reactions()
             if reaction.emoji == '✅':
@@ -92,3 +97,13 @@ async def win_check(player: int):
         if counter >= 4:
             return True
     return False
+async def move_timer():
+    try:
+        async with asyncio.timeout(15):
+            global_variables.bot.wait_for("valid_move")
+    except TimeoutError:
+        await global_variables.game_message.edit(content=f"⏲️ {global_variables.players[global_variables.current_player]} lost on timeout. {global_variables.players[not global_variables.current_player]} victor!",
+                                                 embed=None,
+                                                 view=None)
+        global_variables.match_started = False
+        return

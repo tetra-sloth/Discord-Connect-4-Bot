@@ -33,6 +33,7 @@ class Bot(discord.Client):
         else:
             await interaction.response.send_message(content="Cannot start another game right now.", ephemeral=True)
 bot = Bot()
+global_variables.bot = bot
 
 bot.run(discord_token.value)
 
