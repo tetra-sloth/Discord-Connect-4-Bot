@@ -10,7 +10,7 @@ class Game:
 
             if (await win_check(int(global_variables.current_player+1))):
                 await renderer.render(interaction, edit=False)
-                await interaction.edit_original_response(content=f"{global_variables.players[global_variables.current_player].mention} victor!", embed=None, view=None)
+                await interaction.edit_original_response(content=f"🏆 {global_variables.players[global_variables.current_player].mention} victor! 🏆", embed=None, view=None)
                 global_variables.match_started = False
                 return
 
@@ -55,7 +55,7 @@ class Game:
 async def find_empty_cell(column: int, interaction: discord.Interaction):
     if column == 7:
         other = next(e for e in global_variables.players.values() if e != interaction.user)
-        await global_variables.game_message.edit(content=f"{interaction.user.mention} has resigned, {other.mention} victor!",
+        await global_variables.game_message.edit(content=f"😮‍💨 {interaction.user.mention} has resigned, {other.mention} victor! 🏆",
                                                  embed=None,
                                                  view=None)
 
@@ -103,7 +103,7 @@ async def move_timer():
             async with asyncio.timeout(20):
                 await global_variables.bot.wait_for("valid_move")
         except TimeoutError:
-            await global_variables.game_message.edit(content=f"⏰ {global_variables.players[global_variables.current_player]} lost on timeout. {global_variables.players[not global_variables.current_player]} victor!",
+            await global_variables.game_message.edit(content=f"⏰ {global_variables.players[global_variables.current_player].mention} lost on timeout. {global_variables.players[not global_variables.current_player].mention} victor! 🏆",
                                                     embed=None,
                                                     view=None)
             global_variables.match_started = False
