@@ -100,7 +100,7 @@ async def win_check(player: int):
 async def move_timer():
     while global_variables.match_started:
         try:
-            async with asyncio.timeout(20):
+            async with asyncio.timeout(60):
                 await global_variables.bot.wait_for("valid_move")
         except TimeoutError:
             await global_variables.game_message.edit(content=f"⏰ {global_variables.players[global_variables.current_player].mention} lost on timeout. {global_variables.players[not global_variables.current_player].mention} victor! 🏆",

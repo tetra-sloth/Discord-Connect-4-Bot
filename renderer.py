@@ -13,7 +13,7 @@ async def render(interaction: discord.Interaction, edit: bool):
 
     for column in range(8):
         view.add_item(button.Button(column))
-    deadline = int(time.time()) + 20
+    deadline = int(time.time()) + 60
     embed = discord.Embed(
         title = "Connect 4",
         description = f"{global_variables.players[global_variables.current_player].mention}'s Turn {global_variables.cells[global_variables.current_player+1]}\n⏳ Turn ending <t:{deadline}:R>\n" + output_matrix,
