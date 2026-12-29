@@ -2,12 +2,12 @@ import discord
 import global_variables
 import button
 async def render(interaction: discord.Interaction, edit: bool):
-    output_matrix = ""
+    output_matrix = "⬇️ ⬇️ ⬇️ ⬇️ ⬇️ ⬇️ ⬇️\n"
     for i in range(len(global_variables.matrix)):
         for j in range(len(global_variables.matrix[i])):
             output_matrix +=  f"{global_variables.cells[global_variables.matrix[i][j]]} "
         output_matrix += '\n'
-    output_matrix += "1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣"
+    output_matrix += "1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣"
     view = discord.ui.View()
 
     for column in range(8):

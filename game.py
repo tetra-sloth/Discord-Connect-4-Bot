@@ -36,9 +36,10 @@ class Game:
             check = lambda r,u:(
                 r.message.id == message.id
                 and u == global_variables.players[False]
-            )
+            ),
+            timeout=120
         )
-        if user == global_variables.players[False]:
+        if user == global_variables.players[False] and not global_variables.match_started:
             await global_variables.game_message.clear_reactions()
             if reaction.emoji == '✅':
                 global_variables.match_started = True
@@ -49,7 +50,8 @@ class Game:
 
 async def find_empty_cell(column: int, interaction: discord.Interaction):
     if column == 7:
-        await interaction.edit_original_response(content=f"{global_variables.players[not global_variables.current_player].mention} has resigned, {global_variables.players[global_variables.current_player].mention} victor!",
+        other = next(e for e in global_variables.players.values() if e != interaction.user)
+        await global_variables.game_message.edit(content=f"{interaction.user.mention} has resigned, {other.mention} victor!",
                                                  embed=None,
                                                  view=None)
 

@@ -12,7 +12,7 @@ class Button(discord.ui.Button):
         self.column = column
 
     async def callback(self, interaction: discord.Interaction):
-        if interaction.user == global_variables.players[global_variables.current_player] or self.column == 7:
+        if (interaction.user == global_variables.players[global_variables.current_player] or self.column == 7) and (interaction.user in global_variables.players.values()):
             await game.Game.play(self.column, interaction)
         else:
             await interaction.response.send_message(content="Not your turn.", ephemeral = True)
